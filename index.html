@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gowshick Duraipandian — Architect & AI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #17171f;
+    --border: rgba(255,255,255,0.06);
+    --border-bright: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text-muted: #8a8890;
+    --accent: #7b6ef6;
+    --accent2: #3ecfb2;
+    --accent3: #f0914a;
+    --mono: 'DM Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --serif: 'Lora', serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── GRID LINES ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(123,110,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(123,110,246,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 3rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem 3rem 4rem;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(123,110,246,0.12) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+
+  .hero-orb2 {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(62,207,178,0.08) 0%, transparent 70%);
+    bottom: -100px; left: -100px;
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    border: 1px solid rgba(62,207,178,0.3);
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    letter-spacing: 0.06em;
+    width: fit-content;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero-sub {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .hero-desc {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: rgba(240,237,232,0.7);
+    max-width: 600px;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .stat-num {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(123,110,246,0.35); }
+
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1px solid var(--border-bright);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-outline:hover { border-color: var(--accent); background: rgba(123,110,246,0.07); }
+
+  /* ── SECTION SHARED ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 60px;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+  }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .skill-card:hover { border-color: var(--border-bright); transform: translateY(-3px); }
+  .skill-card:hover::before { opacity: 1; }
+
+  .skill-card.accent1::before { background: var(--accent); }
+  .skill-card.accent2::before { background: var(--accent2); }
+  .skill-card.accent3::before { background: var(--accent3); }
+
+  .skill-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .skill-cat {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .skill-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.04em;
+  }
+
+  .tag-purple { background: rgba(123,110,246,0.12); color: #a89ff8; border: 1px solid rgba(123,110,246,0.2); }
+  .tag-teal { background: rgba(62,207,178,0.1); color: #4ddfc7; border: 1px solid rgba(62,207,178,0.2); }
+  .tag-orange { background: rgba(240,145,74,0.1); color: #f0a868; border: 1px solid rgba(240,145,74,0.2); }
+
+  /* ── EXPERIENCE ── */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3rem;
+    padding-left: 2rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.4rem; top: 8px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .timeline-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-role {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .timeline-company {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    background: rgba(62,207,178,0.1);
+    border: 1px solid rgba(62,207,178,0.2);
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  .timeline-period {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  .timeline-desc {
+    font-family: var(--serif);
+    color: rgba(240,237,232,0.65);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    margin-bottom: 1rem;
+  }
+
+  .achievement-list { list-style: none; }
+
+  .achievement-list li {
+    font-size: 0.9rem;
+    color: rgba(240,237,232,0.7);
+    padding: 6px 0;
+    padding-left: 1.25rem;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .achievement-list li:last-child { border-bottom: none; }
+
+  .achievement-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 10px;
+  }
+
+  /* ── PROJECTS ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: border-color 0.2s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-card:hover { border-color: var(--border-bright); transform: translateY(-4px); }
+
+  .project-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .project-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .project-card h3 span { color: var(--accent); }
+
+  .project-desc {
+    font-family: var(--serif);
+    font-size: 0.9rem;
+    color: rgba(240,237,232,0.6);
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── ACHIEVEMENTS ── */
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .achievement-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .achievement-card:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+
+  .achievement-icon { font-size: 2rem; }
+
+  .achievement-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .achievement-card p {
+    font-family: var(--serif);
+    font-size: 0.875rem;
+    color: rgba(240,237,232,0.55);
+    line-height: 1.6;
+  }
+
+  /* ── CONTACT ── */
+  .contact-section {
+    text-align: center;
+    padding: 6rem 3rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .contact-section .section-label { justify-content: center; }
+  .contact-section .section-label::after { max-width: 30px; }
+
+  .contact-box {
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem;
+  }
+
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .contact-row:hover { border-color: var(--accent); }
+
+  .contact-row-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .contact-row-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .contact-row-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .contact-row-val {
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1.25rem; }
+    section, .contact-section { padding: 4rem 1.5rem; }
+    .hero { padding: 5rem 1.5rem 3rem; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    .timeline-period { margin-left: 0; }
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">gowshick.d</a>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-orb2"></div>
+
+  <div class="hero-badge">Available for opportunities · Chennai, India</div>
+
+  <h1>Gowshick<br><span>Duraipandian</span></h1>
+
+  <p class="hero-sub">Architect · Full-Stack .NET · Azure Cloud · GenAI · Agentic AI</p>
+
+  <p class="hero-desc">
+    Results-driven Architect with 15 years delivering scalable, secure enterprise solutions across healthcare, finance, and marketing. Pioneer of Vibe Coding — AI-augmented development that cuts boilerplate by ~35%.
+  </p>
+
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">15</div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div>
+      <div class="stat-num">35%</div>
+      <div class="stat-label">Dev Time Saved</div>
+    </div>
+    <div>
+      <div class="stat-num">4+</div>
+      <div class="stat-label">Enterprise Platforms</div>
+    </div>
+    <div>
+      <div class="stat-num">🥉</div>
+      <div class="stat-label">Hackathon Winner</div>
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <a href="mailto:gowshick.d@gmail.com" class="btn-primary">↗ Get in Touch</a>
+    <a href="#projects" class="btn-outline">View Projects</a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills" class="fade-in">
+  <div class="section-label">Expertise</div>
+  <h2 class="section-title">Technical Skills</h2>
+
+  <div class="skills-grid">
+    <div class="skill-card accent1">
+      <div class="skill-icon">🤖</div>
+      <div class="skill-cat">AI & GenAI</div>
+      <h3>Generative & Agentic AI</h3>
+      <div class="skill-tags">
+        <span class="tag tag-purple">Azure OpenAI</span>
+        <span class="tag tag-purple">GPT-4o</span>
+        <span class="tag tag-purple">Whisper</span>
+        <span class="tag tag-purple">RAG Pipelines</span>
+        <span class="tag tag-purple">Semantic Kernel</span>
+        <span class="tag tag-purple">LangGraph</span>
+        <span class="tag tag-purple">AutoGen</span>
+        <span class="tag tag-purple">LangChain</span>
+        <span class="tag tag-purple">Prompt Engineering</span>
+      </div>
+    </div>
+
+    <div class="skill-card accent2">
+      <div class="skill-icon">☁️</div>
+      <div class="skill-cat">Cloud & DevOps</div>
+      <h3>Azure Cloud Native</h3>
+      <div class="skill-tags">
+        <span class="tag tag-teal">Azure App Service</span>
+        <span class="tag tag-teal">Azure Functions</span>
+        <span class="tag tag-teal">Cosmos DB</span>
+        <span class="tag tag-teal">Azure DevOps</span>
+        <span class="tag tag-teal">GitHub Actions</span>
+        <span class="tag tag-teal">Azure KeyVault</span>
+        <span class="tag tag-teal">Azure AI Search</span>
+        <span class="tag tag-teal">Jenkins</span>
+      </div>
+    </div>
+
+    <div class="skill-card accent3">
+      <div class="skill-icon">⚡</div>
+      <div class="skill-cat">Development</div>
+      <h3>Full-Stack .NET</h3>
+      <div class="skill-tags">
+        <span class="tag tag-orange">.NET Core 6/8</span>
+        <span class="tag tag-orange">C#</span>
+        <span class="tag tag-orange">ASP.NET MVC</span>
+        <span class="tag tag-orange">ReactJS</span>
+        <span class="tag tag-orange">Blazor</span>
+        <span class="tag tag-orange">TypeScript</span>
+        <span class="tag tag-orange">Entity Framework</span>
+        <span class="tag tag-orange">Dapper</span>
+      </div>
+    </div>
+
+    <div class="skill-card accent1">
+      <div class="skill-icon">🏗️</div>
+      <div class="skill-cat">Architecture</div>
+      <h3>Design Patterns</h3>
+      <div class="skill-tags">
+        <span class="tag tag-purple">Microservices</span>
+        <span class="tag tag-purple">Event-Driven</span>
+        <span class="tag tag-purple">Domain-Driven Design</span>
+        <span class="tag tag-purple">SOLID</span>
+        <span class="tag tag-purple">Clean Architecture</span>
+        <span class="tag tag-purple">RESTful APIs</span>
+      </div>
+    </div>
+
+    <div class="skill-card accent2">
+      <div class="skill-icon">🛡️</div>
+      <div class="skill-cat">Security & Testing</div>
+      <h3>Quality & Compliance</h3>
+      <div class="skill-tags">
+        <span class="tag tag-teal">SonarQube</span>
+        <span class="tag tag-teal">Fortify</span>
+        <span class="tag tag-teal">CheckMarx</span>
+        <span class="tag tag-teal">WhiteSource</span>
+        <span class="tag tag-teal">SAST / DAST</span>
+        <span class="tag tag-teal">XUnit</span>
+        <span class="tag tag-teal">MOQ</span>
+      </div>
+    </div>
+
+    <div class="skill-card accent3">
+      <div class="skill-icon">🧰</div>
+      <div class="skill-cat">Vibe Coding</div>
+      <h3>AI-Augmented Dev Tools</h3>
+      <div class="skill-tags">
+        <span class="tag tag-orange">Windsurf</span>
+        <span class="tag tag-orange">GitHub Copilot</span>
+        <span class="tag tag-orange">Claude Code</span>
+        <span class="tag tag-orange">Codeium</span>
+        <span class="tag tag-orange">VS Code Extension API</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="fade-in">
+  <div class="section-label">Career</div>
+  <h2 class="section-title">Experience</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <span class="timeline-role">Architect</span>
+        <span class="timeline-company">Cognizant</span>
+        <span class="timeline-period">Jun 2018 – Present</span>
+      </div>
+      <p class="timeline-desc">
+        Lead end-to-end architecture for enterprise .NET 6/8 and Azure cloud platforms serving healthcare, marketing, and identity domain clients. Championed AI-augmented development practices across teams.
+      </p>
+      <ul class="achievement-list">
+        <li>Architected Careplus Management AI — production GenAI platform with Call Summary, Image Text Extraction, Security Vulnerability Chatbot, and Scrum Assistant AI Agent</li>
+        <li>Built SFMC Custom Widget using ReactJS, Azure Functions, and Azure KeyVault for Salesforce Marketing Cloud journey automation</li>
+        <li>Designed CIAM Services — shared microservices identity platform (Azure Functions + OKTA + Service Bus) consumed by multiple enterprise apps</li>
+        <li>Championed Vibe Coding: Windsurf + GitHub Copilot adoption reduced boilerplate development by ~35%</li>
+        <li>Zero critical vulnerabilities across all deliveries via Fortify, SonarQube, and WhiteSource</li>
+        <li>Managed Cognizant Azure Subscription; optimized cloud costs by auditing unused resources</li>
+        <li>Led Codeium Office Hours initiative — coordinated sessions, drove team engagement and upskilling</li>
+        <li>Built Scrum Assistant AI Agent POC; presented to Agentic AI Squads and Leads</li>
+        <li>Developed AutoGen multi-agent orchestration framework use case demo</li>
+        <li>Secured 3rd Prize (Coral Winner) in Bluebolt Innovation Hackathon</li>
+      </ul>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <span class="timeline-role">Senior Engineer (Earlier Roles)</span>
+        <span class="timeline-company">Cognizant</span>
+        <span class="timeline-period">2010 – 2018</span>
+      </div>
+      <p class="timeline-desc">
+        Progressed through engineering roles building full-stack .NET solutions for enterprise clients, developing deep expertise in cloud-native patterns, security compliance, and scalable microservices architecture.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects" class="fade-in">
+  <div class="section-label">Work</div>
+  <h2 class="section-title">Key Projects</h2>
+
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="project-num">01 / ARCHITECT & DEVELOPER</div>
+      <h3>Prompt Library — <span>VS Code Extension</span></h3>
+      <p class="project-desc">
+        VS Code extension organizing development prompts across Angular, React, Node.js, and .NET — directly accelerating Vibe Coding workflows. Two-tier prompt system with CRUD user prompts, tag-based search, and multi-part AI prompt composer.
+      </p>
+      <div class="project-stack">
+        <span class="tag tag-orange">TypeScript</span>
+        <span class="tag tag-orange">Node.js</span>
+        <span class="tag tag-orange">VS Code Extension API</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">02 / ARCHITECT & TECH LEAD</div>
+      <h3>Careplus <span>Management AI</span></h3>
+      <p class="project-desc">
+        Production GenAI platform: audio transcription + GPT-4o summarization, TIFF image OCR with structured output, RAG-powered security vulnerability chatbot, and Azure DevOps webhook Scrum Assistant Agent.
+      </p>
+      <div class="project-stack">
+        <span class="tag tag-purple">Azure OpenAI</span>
+        <span class="tag tag-purple">GPT-4o</span>
+        <span class="tag tag-purple">Whisper</span>
+        <span class="tag tag-teal">Azure AI Search</span>
+        <span class="tag tag-teal">Cosmos DB</span>
+        <span class="tag tag-orange">Blazor</span>
+        <span class="tag tag-orange">.NET 6</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">03 / TECHNICAL LEAD</div>
+      <h3>SFMC <span>Custom Widget</span></h3>
+      <p class="project-desc">
+        Field mapping UI between Salesforce Marketing Cloud data extensions based on EMME message definition codes. Timer-triggered Azure Functions automate data writes with full SAST/DAST compliance.
+      </p>
+      <div class="project-stack">
+        <span class="tag tag-orange">C#</span>
+        <span class="tag tag-orange">ReactJS</span>
+        <span class="tag tag-teal">Azure Functions</span>
+        <span class="tag tag-teal">Azure KeyVault</span>
+        <span class="tag tag-teal">Azure Storage</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">04 / TECHNICAL LEAD</div>
+      <h3>CIAM <span>Services Platform</span></h3>
+      <p class="project-desc">
+        Shared microservices identity platform for Customer Identity & Access Management. Validates members against PSP databases, performs full CRUD in OKTA Universal Directory, enabling self-service password reset across multiple enterprise applications.
+      </p>
+      <div class="project-stack">
+        <span class="tag tag-orange">C# / .NET Core 3.1</span>
+        <span class="tag tag-teal">Azure Functions</span>
+        <span class="tag tag-teal">Service Bus</span>
+        <span class="tag tag-purple">OKTA</span>
+        <span class="tag tag-teal">Azure KeyVault</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ACHIEVEMENTS -->
+<section class="fade-in">
+  <div class="section-label">Recognition</div>
+  <h2 class="section-title">Achievements</h2>
+
+  <div class="achievements-grid">
+    <div class="achievement-card">
+      <div class="achievement-icon">🥉</div>
+      <h3>Hackathon Coral Winner</h3>
+      <p>3rd Prize in Bluebolt Innovation Challenge at Cognizant, demonstrating a strong innovation mindset aligned with R&I culture.</p>
+    </div>
+    <div class="achievement-card">
+      <div class="achievement-icon">⚡</div>
+      <h3>Vibe Coding Pioneer</h3>
+      <p>Drove team-wide Windsurf and GitHub Copilot adoption, measurably reducing boilerplate development time by ~35%.</p>
+    </div>
+    <div class="achievement-card">
+      <div class="achievement-icon">🎓</div>
+      <h3>Codeium Office Hours Lead</h3>
+      <p>Coordinated and conducted multiple technical enablement sessions for Cognizant engineering teams on AI-assisted development.</p>
+    </div>
+    <div class="achievement-card">
+      <div class="achievement-icon">🤖</div>
+      <h3>Agentic AI Champion</h3>
+      <p>Built and demonstrated Scrum Assistant AI Agent and AutoGen framework POC to Cognizant Agentic AI Squads and Leadership.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<div class="contact-section fade-in" id="contact">
+  <div class="section-label">Contact</div>
+  <h2 class="section-title">Let's Connect</h2>
+
+  <div class="contact-box">
+    <p style="font-family: var(--serif); color: rgba(240,237,232,0.6); font-size: 0.95rem; line-height: 1.8;">
+      Based in Chennai, India. Currently at Cognizant as an Architect. Open to discussing GenAI, Agentic AI, and enterprise cloud architecture.
+    </p>
+
+    <div class="contact-info">
+      <a href="mailto:gowshick.d@gmail.com" class="contact-row">
+        <div class="contact-row-icon" style="background: rgba(123,110,246,0.12);">📧</div>
+        <div class="contact-row-text">
+          <span class="contact-row-label">Email</span>
+          <span class="contact-row-val">gowshick.d@gmail.com</span>
+        </div>
+      </a>
+      <div class="contact-row" style="cursor: default;">
+        <div class="contact-row-icon" style="background: rgba(240,145,74,0.1);">📍</div>
+        <div class="contact-row-text">
+          <span class="contact-row-label">Location</span>
+          <span class="contact-row-val">Chennai, India</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 Gowshick Duraipandian · Architect · GenAI · Cognizant · Chennai</p>
+  <p style="margin-top: 6px; font-size: 10px;">Built with care · Hosted on GitHub Pages</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
